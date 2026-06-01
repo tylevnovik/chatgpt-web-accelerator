@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT Web Accelerator</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-area">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="logo-text">
+          <h1>ChatGPT</h1>
+          <span class="badge">Web Accelerator</span>
+        </div>
+      </div>
+      
+      <!-- Power Switch -->
+      <div class="power-container">
+        <label class="switch">
+          <input type="checkbox" id="power-switch" checked>
+          <span class="slider round"></span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Stats Dashboard -->
+    <section class="dashboard">
+      <div class="stat-card primary">
+        <div class="stat-icon-wrapper">
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 11H5M19 11C20.1046 11 21 11.8954 21 13V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V13C3 11.8954 3.89543 11 5 11M19 11V5C19 3.89543 18.1046 3 17 3H7C5.89543 3 5 3.89543 5 5V11" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">已减少 DOM 节点</span>
+          <span class="stat-val" id="nodes-saved">0</span>
+        </div>
+      </div>
+
+      <div class="stat-grid-half">
+        <div class="stat-card">
+          <span class="stat-label">优化消息比</span>
+          <span class="stat-val-sm" id="msg-optimized">0 / 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">预估节省内存</span>
+          <span class="stat-val-sm" id="mem-saved">0.0 MB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Settings Scroll Area -->
+    <main class="settings-area">
+      <!-- Optimization Mode -->
+      <div class="control-group">
+        <label class="group-title">优化模式</label>
+        <div class="mode-selector">
+          <label class="mode-option">
+            <input type="radio" name="opt-mode" value="js" checked>
+            <span class="mode-card">
+              <span class="mode-name">智能 JS 虚拟化</span>
+              <span class="mode-desc">动态测高隐藏，极致稳定，推荐</span>
+            </span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="opt-mode" value="css">
+            <span class="mode-card">
+              <span class="mode-name">极简 CSS 优化</span>
+              <span class="mode-desc">原生 content-visibility，零 JS 开销</span>
+            </span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="opt-mode" value="unload">
+            <span class="mode-card">
+              <span class="mode-name">极限 DOM 卸载</span>
+              <span class="mode-desc">隐藏出屏子节点，极大节省内存</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Buffer viewports -->
+      <div class="control-group">
+        <div class="group-header">
+          <label class="group-title">视口渲染缓冲区</label>
+          <span class="value-display" id="buffer-val">1.5x</span>
+        </div>
+        <div class="range-container">
+          <input type="range" id="buffer-range" min="0.5" max="5.0" step="0.5" value="1.5">
+          <div class="range-labels">
+            <span>0.5x (激进)</span>
+            <span>2.5x</span>
+            <span>5.0x (保守)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Switchable Preferences -->
+      <div class="control-group">
+        <label class="group-title">高级设置</label>
+        
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">GPU 硬件加速</span>
+            <span class="toggle-desc">强制为消息元素开启 will-change 属性</span>
+          </div>
+          <label class="switch sm">
+            <input type="checkbox" id="gpu-switch" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">调试可视化器</span>
+            <span class="toggle-desc">在网页中高亮已优化及渲染中的消息块</span>
+          </div>
+          <label class="switch sm">
+            <input type="checkbox" id="debug-switch">
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Custom Selectors (Collapsible / Advanced) -->
+      <details class="advanced-details">
+        <summary>高级 DOM 选择器设置</summary>
+        <div class="details-content">
+          <div class="input-group">
+            <label for="custom-selector">对话行 CSS 选择器</label>
+            <input type="text" id="custom-selector" placeholder="article[data-testid^='conversation-turn-']">
+            <button class="btn btn-secondary" id="btn-reset-selector">恢复默认</button>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <!-- Footer / Status -->
+    <footer class="footer">
+      <span class="status-indicator online">已连接至当前标签页</span>
+      <span class="version">v1.0.0</span>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
