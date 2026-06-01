@@ -4,15 +4,16 @@
   "version": "1.0.0",
   "description": "Optimize DOM rendering on ChatGPT using dynamic virtual scrolling to eliminate lag in long chats.",
   "permissions": [
-    "storage",
-    "activeTab"
+    "storage"
   ],
   "host_permissions": [
     "https://chatgpt.com/*",
     "https://chat.openai.com/*"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
-    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
